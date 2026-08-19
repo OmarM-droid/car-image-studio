@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Car Image Studio - AI Background Replacement</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', sans-serif; background: #0a0a0a; color: #fff; min-height: 100vh; overflow-y: auto; }
+    header { background: #1a1a2e; padding: 20px 40px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #222; }
+    .logo { display: flex; align-items: center; gap: 12px; }
+    .logo-icon { width: 40px; height: 40px; background: linear-gradient(135deg, #6366f1, #8b5cf6); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    .logo h1 { font-size: 20px; font-weight: 700; }
+    .logo p { font-size: 12px; color: #888; }
+    .badge { background: #6366f1; color: white; font-size: 11px; padding: 4px 10px; border-radius: 20px; font-weight: 600; }
+    .hero { text-align: center; padding: 60px 20px 40px; }
+    .hero h2 { font-size: 42px; font-weight: 800; margin-bottom: 12px; }
+    .hero p { color: #888; font-size: 16px; max-width: 500px; margin: 0 auto; }
+    .main { max-width: 1000px; margin: 0 auto; padding: 0 20px 60px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 40px; }
+    .stat { background: #111; border: 1px solid #222; border-radius: 12px; padding: 20px; text-align: center; }
+    .stat .num { font-size: 28px; font-weight: 800; color: #6366f1; }
+    .stat .lbl { font-size: 12px; color: #666; margin-top: 4px; }
+    .card { background: #111; border: 1px solid #222; border-radius: 16px; padding: 20px; margin-bottom: 20px; }
+    .card-title { font-size: 13px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 16px; }
+    .upload-area { border: 2px dashed #333; border-radius: 12px; padding: 50px 20px; text-align: center; cursor: pointer; background: #0d0d0d; }
+    .upload-area:hover { border-color: #6366f1; }
+    .upload-area h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+    .upload-area p { font-size: 13px; color: #666; }
+    #preview { max-height: 200px; margin: 16px auto 0; display: none; border-radius: 8px; }
+    .bg-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    .bg-option { border: 2px solid #222; border-radius: 10px; padding: 12px 8px; text-align: center; cursor: pointer; background: #0d0d0d; }
+    .bg-option:hover { border-color: #6366f1; }
+    .bg-option.selected { border-color: #6366f1; background: #13131f; }
+    .bg-option .emoji { font-size: 24px; margin-bottom: 6px; }
+    .bg-option .lbl { font-size: 11px; color: #888; font-weight: 500; }
+    .bg-option.selected .lbl { color: #6366f1; }
+    .btn { width: auto; padding: 14px 40px; background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; display: block; margin: 0 auto; }
+    .btn:hover { opacity: 0.9; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-green { background: linear-gradient(135deg, #059669, #10b981); }
+    .loading { display: none; text-align: center; padding: 40px; }
+    .spinner { width: 40px; height: 40px; border: 3px solid #333; border-top-color: #6366f1; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading p { color: #888; font-size: 14px; }
+    .results { display: none; }
+    .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .result-box { border-radius: 12px; overflow: hidden; background: #0d0d0d; border: 1px solid #222; }
+    .result-box img { width: 100%; display: block; }
+    .result-lbl { padding: 10px 14px; font-size: 12px; color: #666; font-weight: 500; }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🚗</div>
+    <div>
+      <h1>Car Image Studio</h1>
+      <p>AI-Powered Background Replacement</p>
+    </div>
+  </div>
+  <span class="badge">✨ Powered by Gemini AI</span>
+</header>
+
+<div class="hero">
+  <h2>Professional Car Photos in Seconds</h2>
+  <p>Upload any car photo and instantly replace the background with a stunning AI-generated scene.</p>
+</div>
+
+<div class="main">
+
+  <div class="stats">
+    <div class="stat"><div class="num">30s</div><div class="lbl">Average Processing Time</div></div>
+    <div class="stat"><div class="num">5</div><div class="lbl">Background Styles</div></div>
+    <div class="stat"><div class="num">100%</div><div class="lbl">AI Powered</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Step 1 — Upload Car Photo</div>
+    <div class="upload-area" id="uploadArea">
+      <input type="file" id="fileInput" accept="image/*" style="display:none">
+      <h3>📸 Drop your car photo here</h3>
+      <p>Supports JPG, PNG, WEBP, AVIF</p>
+      <img id="preview" src="" alt="preview">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Step 2 - Choose Background Style</div>
+    <div class="bg-grid">
+      <div class="bg-option selected" data-value="luxury car showroom with white walls, spotlights and polished concrete floor" onclick="selectBg(this)">
+        <div class="emoji"></div>
+        <div class="lbl">Showroom</div>
+      </div>
+      <div class="bg-option" data-value="outdoor car lot with bright blue sky, green trees and sunshine" onclick="selectBg(this)">
+        <div class="emoji"></div>
+        <div class="lbl">Outdoor</div>
+      </div>
+      <div class="bg-option" data-value="city street at night with bokeh lights and wet road reflections" onclick="selectBg(this)">
+        <div class="emoji"></div>
+        <div class="lbl">City Night</div>
+      </div>
+      <div class="bg-option" data-value="clean pure white studio background professional automotive photography" onclick="selectBg(this)">
+        <div class="emoji"></div>
+        <div class="lbl">White Studio</div>
+      </div>
+      <div class="bg-option" data-value="dramatic sunset highway with orange and purple sky mountains in background" onclick="selectBg(this)">
+        <div class="emoji"></div>
+        <div class="lbl">Sunset</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top: 16px; border-top: 1px solid #222; padding-top: 16px;">
+    <p style="font-size: 13px; color: #888; margin-bottom: 10px;"> Or upload a reference photo to match its style:</p>
+    <div class="upload-area" id="refUploadArea" style="padding: 20px;">
+      <input type="file" id="refFileInput" accept="image/*" style="display:none">
+      <h3 style="font-size: 14px;"> Upload Reference Photo</h3>
+      <p>AI will match the background style of this photo</p>
+      <img id="refPreview" src="" style="max-height: 120px; margin: 10px auto 0; display: none; border-radius: 8px;">
+    </div>
+  </div>
+  </div>
+
+  <div class="card">
+    <button class="btn" id="generateBtn">Generate Professional Background</button>
+  </div>
+
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <p>AI is generating your professional image...<br>This usually takes 20-40 seconds</p>
+  </div>
+
+  <div class="results card" id="results">
+    <div class="card-title">Result</div>
+    <div class="results-grid">
+      <div class="result-box">
+        <img id="originalImg" src="" alt="Original">
+        <div class="result-lbl">📷 Original Photo</div>
+      </div>
+      <div class="result-box">
+        <img id="resultImg" src="" alt="Result">
+        <div class="result-lbl">✨ With AI Background</div>
+      </div>
+    </div>
+    <button class="btn btn-green" id="downloadBtn">⬇️ Download Professional Image</button>
+  </div>
+
+</div>
+
+<script>
+  var selectedFile = null
+  var selectedBg = 'luxury car showroom with white walls, spotlights and polished concrete floor'
+  var refFile = null
+
+  var refUploadArea = window.document.getElementById('refUploadArea')
+  var refFileInput = window.document.getElementById('refFileInput')
+  var refPreview = window.document.getElementById('refPreview')
+
+  if (refUploadArea) {
+    refUploadArea.addEventListener('click', function() { refFileInput.click() })
+  }
+
+  if (refFileInput) {
+    refFileInput.addEventListener('change', function(event) {
+      refFile = event.target.files[0]
+      refPreview.src = URL.createObjectURL(refFile)
+      refPreview.style.display = 'block'
+      window.document.querySelectorAll('.bg-option').forEach(function(o) { o.classList.remove('selected') })
+      selectedBg = null
+    })
+  }
+
+
+  var uploadArea = window.document.getElementById('uploadArea')
+  var fileInput = window.document.getElementById('fileInput')
+  var preview = window.document.getElementById('preview')
+  var generateBtn = window.document.getElementById('generateBtn')
+  var loading = window.document.getElementById('loading')
+  var results = window.document.getElementById('results')
+  var originalImg = window.document.getElementById('originalImg')
+  var resultImg = window.document.getElementById('resultImg')
+  var downloadBtn = window.document.getElementById('downloadBtn')
+
+  uploadArea.addEventListener('click', function() { fileInput.click() })
+
+  fileInput.addEventListener('change', function(event) {
+    selectedFile = event.target.files[0]
+    preview.src = URL.createObjectURL(selectedFile)
+    preview.style.display = 'block'
+  })
+
+  window.selectBg = function(el) {
+    window.document.querySelectorAll('.bg-option').forEach(function(o) { o.classList.remove('selected') })
+    el.classList.add('selected')
+    selectedBg = el.getAttribute('data-value')
+  }
+
+  generateBtn.addEventListener('click', function() {
+    if (!selectedFile) { alert('Please upload a car photo first!'); return }
+    loading.style.display = 'block'
+    results.style.display = 'none'
+    generateBtn.disabled = true
+    originalImg.src = URL.createObjectURL(selectedFile)
+
+    var formData = new FormData()
+    formData.append('image', selectedFile)
+    if (refFile) {
+      formData.append('refImage', refFile)
+    } else {
+      formData.append('bgStyle', selectedBg || 'luxury car showroom')
+    }
+
+    fetch('/process', { method: 'POST', body: formData })
+      .then(function(r) { return r.blob() })
+      .then(function(blob) {
+        resultImg.src = URL.createObjectURL(blob)
+        results.style.display = 'block'
+        loading.style.display = 'none'
+        generateBtn.disabled = false
+      })
+      .catch(function(err) {
+        alert('Something went wrong: ' + err.message)
+        loading.style.display = 'none'
+        generateBtn.disabled = false
+      })
+  })
+
+  downloadBtn.addEventListener('click', function() {
+    var a = window.document.createElement('a')
+    a.href = resultImg.src
+    a.download = 'car-professional.png'
+    a.click()
+  })
+</script>
+
+</body>
+</html>
