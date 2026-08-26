@@ -16,7 +16,7 @@
     .hero { text-align: center; padding: 60px 20px 40px; }
     .hero h2 { font-size: 42px; font-weight: 800; margin-bottom: 12px; }
     .hero p { color: #888; font-size: 16px; max-width: 500px; margin: 0 auto; }
-    .main { max-width: 1000px; margin: 0 auto; padding: 0 20px 60px; }
+    .main { max-width: 1000px; margin: 0 auto; padding: 0 20px 40px; }
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 40px; }
     .stat { background: #111; border: 1px solid #222; border-radius: 12px; padding: 20px; text-align: center; }
     .stat .num { font-size: 28px; font-weight: 800; color: #6366f1; }
@@ -55,7 +55,6 @@
 
 <header>
   <div class="logo">
-    <div class="logo-icon">🚗</div>
     <div>
       <h1>Car Image Studio</h1>
       <p>AI-Powered Background Replacement</p>
@@ -76,88 +75,135 @@
     <div class="stat"><div class="num">5</div><div class="lbl">Background Styles</div></div>
     <div class="stat"><div class="num">100%</div><div class="lbl">AI Powered</div></div>
   </div>
+  <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 20px;">
 
-  <div class="card">
-    <div class="card-title">Step 1 — Upload Car Photo</div>
-    <div class="upload-area" id="uploadArea">
-      <input type="file" id="fileInput" accept="image/*" style="display:none">
-      <h3>📸 Drop your car photo here</h3>
-      <p>Supports JPG, PNG, WEBP, AVIF</p>
-      <img id="preview" src="" alt="preview">
+    <div class="card">
+      <div class="card-title">Step 1 — Upload Car Photos</div>
+      <div class="upload-area" id="uploadArea">
+        <input type="file" id="fileInput" accept="image/*" multiple style="display:none">
+        <h3>📸 Drop your car photos here</h3>
+        <p>Upload multiple photos at once - supports JPG, PNG, WEBP, AVIF</p>
+      </div>
+      <div id="previewGrid" style="display:none; margin-top:16px; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap:8px;"></div>
+      <button onclick="fileInput.click()" style="margin-top:10px; background:transparent; border:1px solid #444; color:#888; padding:8px 16px; border-radius:8px; cursor:pointer; font-size:13px; display:none;" id="addMoreBtn">+ Add more photos</button>
     </div>
-  </div>
 
-  <div class="card">
-    <div class="card-title">Step 2 - Choose Background Style</div>
-    <div class="bg-grid">
-      <div class="bg-option selected" data-value="luxury car showroom with white walls, spotlights and polished concrete floor" onclick="selectBg(this)">
-        <div class="emoji"></div>
-        <div class="lbl">Showroom</div>
+    <div class="card">
+      <div class="card-title">Step 2 — Choose Background Style</div>
+      <div class="bg-grid" style="grid-template-columns: repeat(3, 1fr);">
+        <div class="bg-option selected" data-value="luxury car showroom with white walls, spotlights and polished concrete floor" onclick="selectBg(this)">
+          <div class="emoji"></div>
+          <div class="lbl">Showroom</div>
+        </div>
+        <div class="bg-option" data-value="outdoor car lot with bright blue sky, green trees and sunshine" onclick="selectBg(this)">
+          <div class="emoji"></div>
+          <div class="lbl">Outdoor</div>
+        </div>
+        <div class="bg-option" data-value="city street at night with bokeh lights and wet road reflections" onclick="selectBg(this)">
+          <div class="emoji"></div>
+          <div class="lbl">City Night</div>
+        </div>
+        <div class="bg-option" data-value="clean pure white studio background professional automotive photography" onclick="selectBg(this)">
+          <div class="emoji"></div>
+          <div class="lbl">White Studio</div>
+        </div>
+        <div class="bg-option" data-value="dramatic sunset highway with orange and purple sky mountains in background" onclick="selectBg(this)">
+          <div class="emoji"></div>
+          <div class="lbl">Sunset</div>
+        </div>
       </div>
-      <div class="bg-option" data-value="outdoor car lot with bright blue sky, green trees and sunshine" onclick="selectBg(this)">
-        <div class="emoji"></div>
-        <div class="lbl">Outdoor</div>
-      </div>
-      <div class="bg-option" data-value="city street at night with bokeh lights and wet road reflections" onclick="selectBg(this)">
-        <div class="emoji"></div>
-        <div class="lbl">City Night</div>
-      </div>
-      <div class="bg-option" data-value="clean pure white studio background professional automotive photography" onclick="selectBg(this)">
-        <div class="emoji"></div>
-        <div class="lbl">White Studio</div>
-      </div>
-      <div class="bg-option" data-value="dramatic sunset highway with orange and purple sky mountains in background" onclick="selectBg(this)">
-        <div class="emoji"></div>
-        <div class="lbl">Sunset</div>
+      <div style="margin-top: 12px; border-top: 1px solid #222; padding-top: 12px;">
+        <p style="font-size: 12px; color: #888; margin-bottom: 8px;">Or match a reference photo:</p>
+        <div class="upload-area" id="refUploadArea" style="padding: 12px;">
+          <input type="file" id="refFileInput" accept="image/*" style="display:none">
+          <h3 style="font-size: 13px;">📎 Upload Reference Photo</h3>
+          <img id="refPreview" src="" style="max-height: 80px; margin: 8px auto 0; display: none; border-radius: 8px;">
+        </div>
       </div>
     </div>
-  </div>
 
-  <div style="margin-top: 16px; border-top: 1px solid #222; padding-top: 16px;">
-    <p style="font-size: 13px; color: #888; margin-bottom: 10px;"> Or upload a reference photo to match its style:</p>
-    <div class="upload-area" id="refUploadArea" style="padding: 20px;">
-      <input type="file" id="refFileInput" accept="image/*" style="display:none">
-      <h3 style="font-size: 14px;"> Upload Reference Photo</h3>
-      <p>AI will match the background style of this photo</p>
-      <img id="refPreview" src="" style="max-height: 120px; margin: 10px auto 0; display: none; border-radius: 8px;">
+    <div class="card">
+      <div class="card-title">Step 3 — Logo (Optional)</div>
+      <div class="upload-area" id="logoUploadArea" style="padding: 12px;">
+        <input type="file" id="logoFileInput" accept="image/*" style="display:none">
+        <h3 style="font-size: 13px;">🏷️ Upload Your Logo</h3>
+        <p style="font-size: 12px;">PNG with transparent background works best</p>
+        <img id="logoPreview" src="" style="max-height: 60px; margin: 8px auto 0; display: none; border-radius: 4px;">
+      </div>
+      <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <label style="font-size: 12px; color: #888; min-width: 60px;">Position:</label>
+          <select id="logoPosition" style="background: #0d0d0d; color: #fff; border: 1px solid #333; border-radius: 6px; padding: 4px 8px; font-size: 12px; flex: 1;">
+            <option value="bottom-right">Bottom Right</option>
+            <option value="bottom-left">Bottom Left</option>
+            <option value="top-right">Top Right</option>
+            <option value="top-left">Top Left</option>
+          </select>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <label style="font-size: 12px; color: #888; min-width: 60px;">Size:</label>
+          <select id="logoSize" style="background: #0d0d0d; color: #fff; border: 1px solid #333; border-radius: 6px; padding: 4px 8px; font-size: 12px; flex: 1;">
+            <option value="small">Small</option>
+            <option value="medium" selected>Medium</option>
+            <option value="large">Large</option>
+          </select>
+        </div>
+      </div>
     </div>
-  </div>
+
   </div>
 
-  <div class="card">
+  <div class="card" style="text-align: center;">
+    <div style="display: flex; gap: 12px; justify-content: center; margin-bottom: 12px;">
+      <button onclick="saveBrandKit()" style="background: transparent; border: 1px solid #6366f1; color: #6366f1; padding: 8px 20px; border-radius: 8px; font-size: 13px; cursor: pointer;">Save Brand Kit</button>
+      <button onclick="loadBrandKit()" style="background: transparent; border: 1px solid #444; color: #888; padding: 8px 20px; border-radius: 8px; font-size: 13px; cursor: pointer;">Load Brand Kit</button>
+      <span id="brandKitStatus" style="font-size: 12px; color: #888; align-self: center;"></span>
+    </div>
     <button class="btn" id="generateBtn">Generate Professional Background</button>
   </div>
 
-  <div class="loading" id="loading">
+
+  <div class="loading" id="loading" style="display:none">
     <div class="spinner"></div>
     <p>AI is generating your professional image...<br>This usually takes 20-40 seconds</p>
   </div>
 
-  <div class="results card" id="results">
-    <div class="card-title">Result</div>
-    <div class="results-grid">
-      <div class="result-box">
-        <img id="originalImg" src="" alt="Original">
-        <div class="result-lbl">📷 Original Photo</div>
-      </div>
-      <div class="result-box">
-        <img id="resultImg" src="" alt="Result">
-        <div class="result-lbl">✨ With AI Background</div>
-      </div>
-    </div>
-    <button class="btn btn-green" id="downloadBtn">⬇️ Download Professional Image</button>
-  </div>
+  <div class="results card" id="results" style="display:none">
+    <div class="card-title">Results</div>
+    <div id="batchResults" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:16px;"></div>
+ </div>
 
 </div>
 
 <script>
-  var selectedFile = null
+  var selectedFiles = []
   var selectedBg = 'luxury car showroom with white walls, spotlights and polished concrete floor'
   var refFile = null
 
+  var uploadArea = window.document.getElementById('uploadArea')
+  var fileInput = window.document.getElementById('fileInput')
+  var generateBtn = window.document.getElementById('generateBtn')
+  var loading = window.document.getElementById('loading')
+  var results = window.document.getElementById('results')
   var refUploadArea = window.document.getElementById('refUploadArea')
   var refFileInput = window.document.getElementById('refFileInput')
   var refPreview = window.document.getElementById('refPreview')
+
+  uploadArea.addEventListener('click', function() { fileInput.click() })
+
+  fileInput.addEventListener('change', function(event) {
+    selectedFiles = selectedFiles.concat(Array.from(event.target.files))
+    var previewGrid = window.document.getElementById('previewGrid')
+    previewGrid.innerHTML = ''
+    previewGrid.style.display = 'grid'
+    selectedFiles.forEach(function(file) {
+      var img = window.document.createElement('img')
+      img.src = URL.createObjectURL(file)
+      img.style.cssText = 'width:100%; border-radius:8px; border:1px solid #333;'
+      previewGrid.appendChild(img)
+    })
+    window.document.getElementById('addMoreBtn').style.display = 'inline-block'
+  })
 
   if (refUploadArea) {
     refUploadArea.addEventListener('click', function() { refFileInput.click() })
@@ -173,50 +219,72 @@
     })
   }
 
+  var logoUploadArea = window.document.getElementById('logoUploadArea')
+  var logoFileInput = window.document.getElementById('logoFileInput')
+  var logoPreview = window.document.getElementById('logoPreview')
+  var logoFile = null
 
-  var uploadArea = window.document.getElementById('uploadArea')
-  var fileInput = window.document.getElementById('fileInput')
-  var preview = window.document.getElementById('preview')
-  var generateBtn = window.document.getElementById('generateBtn')
-  var loading = window.document.getElementById('loading')
-  var results = window.document.getElementById('results')
-  var originalImg = window.document.getElementById('originalImg')
-  var resultImg = window.document.getElementById('resultImg')
-  var downloadBtn = window.document.getElementById('downloadBtn')
+  if (logoUploadArea) {
+    logoUploadArea.addEventListener('click', function() { logoFileInput.click() })
+  }
 
-  uploadArea.addEventListener('click', function() { fileInput.click() })
-
-  fileInput.addEventListener('change', function(event) {
-    selectedFile = event.target.files[0]
-    preview.src = URL.createObjectURL(selectedFile)
-    preview.style.display = 'block'
-  })
+  if (logoFileInput) {
+    logoFileInput.addEventListener('change', function(event) {
+      logoFile = event.target.files[0]
+      logoPreview.src = URL.createObjectURL(logoFile)
+      logoPreview.style.display = 'block'
+    })
+  }
 
   window.selectBg = function(el) {
     window.document.querySelectorAll('.bg-option').forEach(function(o) { o.classList.remove('selected') })
     el.classList.add('selected')
     selectedBg = el.getAttribute('data-value')
+    refFile = null
+    if (refPreview) {
+      refPreview.style.display = 'none'
+    }
   }
 
   generateBtn.addEventListener('click', function() {
-    if (!selectedFile) { alert('Please upload a car photo first!'); return }
+    if (!selectedFiles.length) { alert('Please upload at least one car photo!'); return }
     loading.style.display = 'block'
     results.style.display = 'none'
     generateBtn.disabled = true
-    originalImg.src = URL.createObjectURL(selectedFile)
 
-    var formData = new FormData()
-    formData.append('image', selectedFile)
-    if (refFile) {
-      formData.append('refImage', refFile)
-    } else {
-      formData.append('bgStyle', selectedBg || 'luxury car showroom')
-    }
+    var resultsGrid = window.document.getElementById('batchResults')
+    resultsGrid.innerHTML = ''
 
-    fetch('/process', { method: 'POST', body: formData })
-      .then(function(r) { return r.blob() })
-      .then(function(blob) {
-        resultImg.src = URL.createObjectURL(blob)
+    var promises = selectedFiles.map(function(file, index) {
+      var formData = new FormData()
+      formData.append('image', file)
+      if (refFile) {
+        formData.append('refImage', refFile)
+      } else {
+        formData.append('bgStyle', selectedBg || 'luxury car showroom')
+      }
+      console.log('Logo file:', logoFile)
+      if (logoFile) {
+        formData.append('logo', logoFile)
+        var logoPos = window.document.getElementById('logoPosition')
+        formData.append('logoPosition', logoPos ? logoPos.value : 'bottom-right')
+        var logoSz = window.document.getElementById('logoSize')
+        formData.append('logoSize', logoSz ? logoSz.value : 'medium')
+      }
+
+      return fetch('/process', { method: 'POST', body: formData })
+        .then(function(r) { return r.blob() })
+        .then(function(blob) {
+          var url = URL.createObjectURL(blob)
+          var div = window.document.createElement('div')
+          div.style.cssText = 'background:#111; border:1px solid #222; border-radius:12px; overflow:hidden;'
+          div.innerHTML = '<img src="' + url + '" style="width:100%; display:block;"><div style="padding:10px; display:flex; justify-content:space-between; align-items:center;"><span style="font-size:12px; color:#888;">Car ' + (index+1) + '</span><a href="' + url + '" download="car-' + (index+1) + '.png" style="background:#059669; color:white; padding:4px 10px; border-radius:6px; font-size:12px; text-decoration:none;">Download</a></div>'
+          resultsGrid.appendChild(div)
+        })
+    })
+
+    Promise.all(promises)
+      .then(function() {
         results.style.display = 'block'
         loading.style.display = 'none'
         generateBtn.disabled = false
@@ -227,13 +295,55 @@
         generateBtn.disabled = false
       })
   })
+  window.saveBrandKit = function() {
+    var kit = {
+      bgStyle: selectedBg,
+      logoPosition: window.document.getElementById('logoPosition').value,
+      logoSize: window.document.getElementById('logoSize').value
+    }
+    localStorage.setItem('brandKit', JSON.stringify(kit))
+    window.document.getElementById('brandKitStatus').textContent = 'Brand kit saved!'
+    setTimeout(function() {
+      window.document.getElementById('brandKitStatus').textContent = ''
+    }, 2000)
+  }
 
-  downloadBtn.addEventListener('click', function() {
-    var a = window.document.createElement('a')
-    a.href = resultImg.src
-    a.download = 'car-professional.png'
-    a.click()
-  })
+  window.loadBrandKit = function() {
+    var kit = JSON.parse(localStorage.getItem('brandKit'))
+    if (!kit) {
+      window.document.getElementById('brandKitStatus').textContent = 'No brand kit saved yet'
+      setTimeout(function() {
+        window.document.getElementById('brandKitStatus').textContent = ''
+      }, 2000)
+    }
+
+    if (kit.bgStyle) {
+      selectedBg = kit.bgStyle
+      window.document.querySelectorAll('.bg-option').forEach(function(o) {
+        if (o.getAttribute('data-value') === kit.bgStyle) {
+          o.classList.add('selected')
+        } else {
+          o.classList.remove('selected')
+        }
+      })
+    }
+
+    if (kit.logoPosition) {
+      window.document.getElementById('logoPosition').value = kit.logoPosition
+    }
+
+    if (kit.logoSize) {
+      window.document.getElementById('logoSize').value = kit.logoSize
+    }
+
+    window.document.getElementById('brandKitStatus').textContent = 'Brand kit loaded!'
+    setTimeout(function() {
+      window.document.getElementById('brandKitStatus').textContent = ''
+    }, 2000)
+  }
+
+  // Auto load brand kit on page load
+  window.loadBrandKit()
 </script>
 
 </body>
