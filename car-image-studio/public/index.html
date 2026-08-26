@@ -343,7 +343,7 @@
   }
 
   // Auto load brand kit on page load
-  window.loadBrandKit()
+  try { window.loadBrandKit() } catch(e) {}
 </script>
 
 </body>
